@@ -1,0 +1,42 @@
+source: https://martinheinz.dev/blog/98
+
+import subprocess
+
+p = subprocess.run('ls -l', shell=True, check=True, capture_output=True, encoding='utf-8')
+
+# 'p' is instance of 'CompletedProcess(args='ls -la', returncode=0)'
+print(f'Command {p.args} exited with {p.returncode} code, output: \n{p.stdout}')
+# Command ls -la exited with 0 code
+
+# total 36
+# drwxrwxr-x  2 martin martin  4096 apr 22 12:53 .
+# drwxrwxr-x 42 martin martin 20480 apr 22 11:01 ..
+# ...
+
+
+source: https://lilypond.org/doc/v2.24/Documentation/usage/command_002dline-usage
+
+--png
+Generate pictures of each page, in PNG format. This option is equivalent to -fpng.
+
+The resolution of the image may be set to N DPI with '''-dresolution=N'''
+
+--pdf
+Generate PDF. This is the default, being equivalent to -fpdf.
+
+--svg
+Generate SVG files for each page. This option is equivalent to -fsvg.
+
+
+source: https://stackoverflow.com/questions/15857818/python-svg-parser
+
+from xml.dom import minidom
+
+doc = minidom.parse(svg_file)  # parseString also exists
+path_strings = [path.getAttribute('d') for path
+                in doc.getElementsByTagName('path')]
+doc.unlink()
+
+source: https://docs.python.org/3/library/xml.etree.elementtree.html#module-xml.etree.ElementTree
+
+The xml.etree.ElementTree module implements a simple and efficient API for parsing and creating XML data.
