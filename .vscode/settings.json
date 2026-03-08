@@ -1,0 +1,12 @@
+{
+  "emeraldwalk.runonsave": {
+    "commands": [
+      {
+        // Run whenever python or txt files are saved
+        "match": "\\.(py|txt)$",
+        //  "cmd": "echo '${fileBasename}' saved.",
+        "cmd": "python ./flashcards.py",
+      },
+    ],
+  },
+}
