@@ -10,21 +10,22 @@ filename = 'minimal-file'
 temporaryFilesLocation = 'intermediate\\'
 blankSVGFile = 'blank-page.svg'
 
-flashcardFiles = glob.glob('flashcards/*.txt')
-print(flashcardFiles)
+flashcardCount = 0
+with open('flashcards.txt', 'r') as flashcards:
+    for line in flashcards:
+        flashcardCount += 1
+        flashcardSides = line.split(':')
+        with open(temporaryFilesLocation + str(flashcardCount) +  '.ly', 'w') as file:
+            file.write(lilypondVersion + '\n\\score {\n  \\new PianoStaff\n  <<\n    \\new Staff = "upper"  \\relative c\'\' { \\clef treble ' + f"{flashcardSides[0]}" + ' }\n    \\new Staff = "lower"  \\relative c { \\clef bass ' + f"{flashcardSides[1]}" + ' }\n  >>\n}\n')
+        with open(temporaryFilesLocation + str(flashcardCount) + '.txt', "w") as f:
+            f.write(flashcardSides[2].rstrip())
 
+print('created ' + str(flashcardCount) + ' flashcards')
+
+flashcardFiles = glob.glob(f"{temporaryFilesLocation}*.ly")
 flashcardNames = []
-
 for flashcardFile in flashcardFiles:
-    with open(flashcardFile, 'r') as flashcard:
-        flashcardName = flashcardFile.split('.')[0].split('\\')[1]
-        flashcardNames.append(flashcardName)
-        flashcardSides = flashcard.read().split(':')
-        print('found flashcard with sides ' + str(flashcardSides))
-        with open(temporaryFilesLocation + flashcardName + '.ly', "w") as f:
-            f.write(lilypondVersion + '\n' + flashcardSides[0])
-        with open(temporaryFilesLocation + flashcardName + '.txt', "w") as f:
-            f.write(flashcardSides[1])
+    flashcardNames.append(flashcardFile.split('.')[0].split('\\')[1])
 
 targetTree = ET.parse(blankSVGFile)
 targetRoot = targetTree.getroot()
@@ -87,8 +88,10 @@ for flashcard in flashcardNames:
         #     targetRoot = targetTree.getroot()
         #     targetTree.write(f"front-page-{pageCount}.svg")
         #     pageCount += 1
+    
+    print(f'Command {p.args} exited with {p.returncode} code, output: \n{p.stdout}')
 
 targetTree.write(f"front-page-{pageCount}.svg")
 
-print(f'Command {p.args} exited with {p.returncode} code, output: \n{p.stdout}')
+
 
