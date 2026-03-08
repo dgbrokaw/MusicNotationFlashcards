@@ -40,3 +40,31 @@ doc.unlink()
 source: https://docs.python.org/3/library/xml.etree.elementtree.html#module-xml.etree.ElementTree
 
 The xml.etree.ElementTree module implements a simple and efficient API for parsing and creating XML data.
+
+source: https://h30434.www3.hp.com/t5/Printer-Ink-Cartridges-Print-Quality/Something-wrong-8-5-x-11-in-or-216-x-297-mm/td-p/7882570
+https://www.colorcopiesusa.com/paper-sizes-guide-us-vs-international.html
+
+What's the real size of A4? 279 or 297?
+
+source: https://lilypond.org/doc/v2.24/Documentation/usage/command_002dline-usage
+
+The following example searches and processes all input files in the current directory and all directories below it recursively. The output files are located in the same directory that the command was run in, rather than in the same directories as the original input files.
+
+find . -name '*.ly' -exec lilypond '{}' \;
+This should also work for MacOS X users.
+
+A Windows user would run
+
+forfiles /s /M *.ly /c "cmd /c lilypond @file"
+entering these commands in a command prompt usually found under Start > Accessories > Command Prompt, or by typing in the search window ‘command prompt’.
+
+Alternatively, an explicit path to the top-level of your folder containing all the sub-folders that have input files in them can be stated using the /p option;
+
+forfiles /s /p C:\Documents\MyScores /M *.ly /c "cmd /c lilypond @file"
+If there are spaces in the path to the top-level folder, then the whole path needs to be inside double quotes;
+
+forfiles /s /p "C:\Documents\My Scores" /M *.ly /c "cmd /c lilypond @file"
+
+source: https://www.flutopedia.com/octave_notation.htm
+
+OCTAVE NAMES^^^^
