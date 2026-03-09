@@ -1,3 +1,4 @@
-old/*
 intermediate/*
 *.svg
+research.txt
+!blank-page.svg

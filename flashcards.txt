@@ -19,3 +19,9 @@ g'':r:Three-line G
 a'':r:Three-line A
 b'':r:Three-line B
 c'':r:Four-line C
+c e:r2:Major 3rd
+<c ees g>:r:C minor
+<a cis e>:r:A Major
+<b, d g>:r:G 1st inv.
+\key b \major r:\key b \major r:B Major
+\time 2/2 r2:\time 2/2 r2:Cut Time
