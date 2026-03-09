@@ -13,7 +13,7 @@ This project is set up to run in Windows. To work in Unix systems, you'll have t
 
 Each line in `flashcards.txt` is a card, written in the format **`<treble clef>:<bass clef>:<answer text>`**.
 
-The values given for the treble and bass clefs are directly put into a LilyPond score, so whatever you can do in LilyPond you can (theoretically) put on a flashcard.
+The values given for the treble and bass clefs are put directly into a LilyPond score, so whatever you can do in LilyPond you can (theoretically) put on a flashcard.
 
 I have started by making cards for notes on the ledger lines. After that, there are a few examples of other things you can do.
 
@@ -29,4 +29,4 @@ The final outputs for printing are called `page-<#>-front.svg` and `page-<#>-ans
 
 Open the SVG outputs `page-<#>-front.svg` and `page-<#>-answers.svg` in a web browser and use the print function. Click "more settings" and choose "A4" for the paper size and "actual size" for the scale. You can also change the margin. I'm not sure what the best margin will be. I ran out of ink when coding this, so I haven't tested it completely yet.
 
-I recommend either printing each sheet separately and glueing them onto index cards, or printing them double-sided on card stock for paper that won't be see-though. You'll have to manually flip the paper with the latter option (flip on long edge).
+I recommend either printing each sheet separately and glueing them onto index cards, or printing them double-sided on card stock for paper that won't be see-though. You'll have to manually flip the paper with the latter option (flip on long edge). The answers are reversed so that printing double-sided works, so if you print one-sided you'll have to remember to not get your answers mixed up.
