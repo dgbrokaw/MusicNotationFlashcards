@@ -6,92 +6,95 @@ ET.register_namespace("", "http://www.w3.org/2000/svg")
 
 lilypondVersion = '\\version "2.24.4"'
 lilypondLocation = 'c:\\Users\\dgbro\\lilypond-2.24.4\\bin\\lilypond'
-filename = 'minimal-file'
 temporaryFilesLocation = 'intermediate\\'
 blankSVGFile = 'blank-page.svg'
 
+pageHeight = 169.0094
+pageWidth = 119.5016
+horizontalCellCount = 3
+verticalCellCount = 6
+gridWidth = pageWidth / horizontalCellCount
+gridHeight = pageHeight / verticalCellCount
+cellCount = horizontalCellCount * verticalCellCount
+fontSize = str(169 / (verticalCellCount * 4.5)) + 'px'
+
 flashcardCount = 0
+flashcardAnswers = {}
 with open('flashcards.txt', 'r') as flashcards:
     for line in flashcards:
-        flashcardCount += 1
         flashcardSides = line.split(':')
         with open(temporaryFilesLocation + str(flashcardCount) +  '.ly', 'w') as file:
             file.write(lilypondVersion + '\n\\score {\n  \\new PianoStaff\n  <<\n    \\new Staff = "upper"  \\relative c\'\' { \\clef treble ' + f"{flashcardSides[0]}" + ' }\n    \\new Staff = "lower"  \\relative c { \\clef bass ' + f"{flashcardSides[1]}" + ' }\n  >>\n}\n')
-        with open(temporaryFilesLocation + str(flashcardCount) + '.txt', "w") as f:
-            f.write(flashcardSides[2].rstrip())
+        flashcardAnswers[str(flashcardCount)] = flashcardSides[2].rstrip()
+        flashcardCount += 1
 
-print('created ' + str(flashcardCount) + ' flashcards')
+print('creating ' + str(flashcardCount) + ' flashcards: ' + str(flashcardAnswers))
 
-flashcardFiles = glob.glob(f"{temporaryFilesLocation}*.ly")
-flashcardNames = []
-for flashcardFile in flashcardFiles:
-    flashcardNames.append(flashcardFile.split('.')[0].split('\\')[1])
+frontSideTree = ET.parse(blankSVGFile)
+frontSideRoot = frontSideTree.getroot()
+answerSideTree = ET.parse(blankSVGFile)
+answerSideRoot = answerSideTree.getroot()
 
-targetTree = ET.parse(blankSVGFile)
-targetRoot = targetTree.getroot()
+def addGridLinesToPage(pageRoot):
+    gridPosX = gridWidth
+    while gridPosX <= (pageWidth - 5): # buffer to prevent a line on the right edge
+        ET.SubElement(pageRoot, 'path', { 'd': f"m {gridPosX},0 v {pageHeight} z", 'style': 'stroke-width: 0.5; stroke: #555555' })
+        gridPosX += gridWidth
+    gridPosY = gridHeight
+    while gridPosY <= (pageHeight - 5): # buffer to prevent a line on the bottom edge
+        ET.SubElement(pageRoot, 'path', { 'd': f"m 0,{gridPosY} h {pageWidth} z", 'style': 'stroke-width: 0.5; stroke: #555555' })
+        gridPosY += gridHeight
 
-pageHeight = 169.0094
-pageWidth = 119.5016
-
-horizontalCellCount = 1
-gridWidth = pageWidth / 3
-gridPosX = gridWidth
-while gridPosX <= (pageWidth - 5): # buffer to prevent a line on the right edge
-    ET.SubElement(targetRoot, 'path', { 'd': f"m {gridPosX},0 v {pageHeight} z", 'style': 'stroke-width: 0.5; stroke: #555555' })
-    gridPosX += gridWidth
-    horizontalCellCount += 1
-
-verticalCellCount = 1
-gridHeight = pageHeight / 6
-gridPosY = gridHeight
-while gridPosY <= (pageHeight - 5): # buffer to prevent a line on the bottom edge
-    ET.SubElement(targetRoot, 'path', { 'd': f"m 0,{gridPosY} h {pageWidth} z", 'style': 'stroke-width: 0.5; stroke: #555555' })
-    gridPosY += gridHeight
-    verticalCellCount += 1
-
-cellCount = horizontalCellCount * verticalCellCount
-print("made " + str(cellCount) + " cells")
+addGridLinesToPage(frontSideRoot)
+addGridLinesToPage(answerSideRoot)
 
 pageCount = 0
-finishedFlashcardFrontSideCount = 0
-flashcardPositionX = 0
+flashcardFrontPositionX = 0
+flashcardAnswerPositionX = pageWidth - gridWidth
 flashcardPositionY = 0
 
-for flashcard in flashcardNames:
-    p = subprocess.run(f"{lilypondLocation} --svg {temporaryFilesLocation}{flashcard}.ly", shell=True, check=True, capture_output=True, encoding='utf-8')
+i = 0
+while i < flashcardCount: # names are zero-indexed
+    flashcardName = str(i)
+    p = subprocess.run(f"{lilypondLocation} --svg {temporaryFilesLocation}{flashcardName}.ly", shell=True, check=True, capture_output=True, encoding='utf-8')
     if p.returncode == 0:
-        print(f"found {flashcard}")
-        sourceTree = ET.parse(f"{flashcard}.svg")
-        sourceRoot = sourceTree.getroot()
-        numberOfElements = len(sourceRoot)
+        print(f"lilypond successfully created {flashcardName}.svg")
+        lilypondOutputTree = ET.parse(f"{flashcardName}.svg")
+        lilypondOutputRoot = lilypondOutputTree.getroot()
         
-        targetGroup = ET.SubElement(targetRoot, 'g')
-        targetGroup.set('transform', f"translate({flashcardPositionX},{flashcardPositionY})")
+        frontSideGroup = ET.SubElement(frontSideRoot, 'g')
+        frontSideGroup.set('transform', f"translate({flashcardFrontPositionX},{flashcardPositionY})")
         
         c = 0
-        for child in sourceRoot:
+        numberOfElements = len(lilypondOutputRoot)
+        for child in lilypondOutputRoot:
             childTag = child.tag.split('}')[1]
             # print(child.tag, type(child.tag), childTag)
             if (childTag == 'g' or childTag == 'a') and c <= (numberOfElements - 3): # exclude lilypond attribution
-                targetGroup.append(child)
+                frontSideGroup.append(child)
             c += 1
 
-        finishedFlashcardFrontSideCount += 1
-        if (finishedFlashcardFrontSideCount % horizontalCellCount) == 0:
-            flashcardPositionX = 0
+        answerText = ET.SubElement(answerSideRoot, 'text', { 'text': flashcardAnswers.get(flashcardName), 'x': str(flashcardAnswerPositionX + gridWidth/2), 'y': str(flashcardPositionY + gridHeight/2), 'text-anchor': 'middle', 'style': f"font: {fontSize} sans-serif" })
+        answerText.text = flashcardAnswers.get(flashcardName)
+
+        i += 1
+        if (i % horizontalCellCount) == 0:
+            flashcardFrontPositionX = 0
+            flashcardAnswerPositionX = pageWidth - gridWidth
             flashcardPositionY += gridHeight
         else:
-            flashcardPositionX += gridWidth
+            flashcardFrontPositionX += gridWidth
+            flashcardAnswerPositionX -= gridWidth
         
-        # if (finishedFlashcardFrontSideCount % cellCount == 0):
-        #     targetTree = ET.parse(blankSVGFile)
-        #     targetRoot = targetTree.getroot()
-        #     targetTree.write(f"front-page-{pageCount}.svg")
+        # if (i % cellCount == 0):
+        #     frontSideTree = ET.parse(blankSVGFile)
+        #     frontSideRoot = frontSideTree.getroot()
+        #     frontSideTree.write(f"front-page-{pageCount}.svg")
         #     pageCount += 1
-    
-    print(f'Command {p.args} exited with {p.returncode} code, output: \n{p.stdout}')
+    # print(f'Command {p.args} exited with {p.returncode} code, output: \n{p.stdout}')
 
-targetTree.write(f"front-page-{pageCount}.svg")
+frontSideTree.write(f"page-{pageCount}-front.svg")
+answerSideTree.write(f"page-{pageCount}-answers.svg")
 
 
 

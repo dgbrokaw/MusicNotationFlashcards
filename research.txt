@@ -68,3 +68,11 @@ forfiles /s /p "C:\Documents\My Scores" /M *.ly /c "cmd /c lilypond @file"
 source: https://www.flutopedia.com/octave_notation.htm
 
 OCTAVE NAMES^^^^
+
+source: https://stackoverflow.com/questions/40244271/change-xml-element-text-using-xml-etree-elementtree
+
+Setting text in an SVG text element^^^^
+
+source: https://stackoverflow.com/questions/3964681/find-all-files-in-a-directory-with-extension-txt-in-python
+
+Find all files in a directory; glob^^^^
