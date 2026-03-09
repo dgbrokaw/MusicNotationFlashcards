@@ -46,12 +46,15 @@ def addGridLinesToPage(pageRoot):
         gridPosY += gridHeight
 
 addGridLinesToPage(frontSideRoot)
-addGridLinesToPage(answerSideRoot)
 
 pageCount = 0
 flashcardFrontPositionX = 0
 flashcardAnswerPositionX = pageWidth - gridWidth
 flashcardPositionY = 0
+
+def writeFlashcardsFiles():
+    frontSideTree.write(f"page-{pageCount}-front.svg")
+    answerSideTree.write(f"page-{pageCount}-answers.svg")
 
 i = 0
 while i < flashcardCount: # names are zero-indexed
@@ -86,15 +89,19 @@ while i < flashcardCount: # names are zero-indexed
             flashcardFrontPositionX += gridWidth
             flashcardAnswerPositionX -= gridWidth
         
-        # if (i % cellCount == 0):
-        #     frontSideTree = ET.parse(blankSVGFile)
-        #     frontSideRoot = frontSideTree.getroot()
-        #     frontSideTree.write(f"front-page-{pageCount}.svg")
-        #     pageCount += 1
+        if (i % cellCount == 0):
+            print(f"Page {pageCount} filled, creating a new page")
+            writeFlashcardsFiles()
+            frontSideTree = ET.parse(blankSVGFile)
+            frontSideRoot = frontSideTree.getroot()
+            addGridLinesToPage(frontSideRoot)
+            answerSideTree = ET.parse(blankSVGFile)
+            answerSideRoot = answerSideTree.getroot()
+            pageCount += 1
+            flashcardPositionY = 0
     # print(f'Command {p.args} exited with {p.returncode} code, output: \n{p.stdout}')
 
-frontSideTree.write(f"page-{pageCount}-front.svg")
-answerSideTree.write(f"page-{pageCount}-answers.svg")
+writeFlashcardsFiles()
 
 
 
